@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Candidate Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom styling -->
+    <link href="/css/main.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <div class="sidebar seeker-side" id="sidebar">
+        <div class="brand">
+            <img src="/logo.png" alt="JobHub" style="height:48px; width:auto; margin-bottom:4px;">
+            <span class="fs-6 d-block text-muted fw-normal mt-1">Candidate Portal</span>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="#" class="nav-link-side active" onclick="switchSection('dashboard-sec', this)"><i class="fas fa-chart-line"></i>Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a href="/jobs.html" class="nav-link-side"><i class="fas fa-search"></i>Search Jobs</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('saved-sec', this)"><i class="fas fa-heart"></i>Saved Jobs</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('applied-sec', this)"><i class="fas fa-paper-plane"></i>Applied Jobs</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('profile-sec', this)"><i class="fas fa-user-edit"></i>My Profile</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('notifications-sec', this)">
+                    <i class="fas fa-bell"></i>Notifications 
+                    <span class="badge bg-danger rounded-pill ms-auto d-none" id="notification-badge">0</span>
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <hr class="border-secondary mx-3">
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side text-danger" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i>Logout</a>
+            </li>
+        </ul>
+        
+        <!-- Sidebar Upload Resume banner -->
+        <div class="mx-3 mt-4 p-3 bg-dark-subtle text-white rounded-4 text-center border border-secondary" style="background-color: rgba(255,255,255,0.05) !important;">
+            <i class="fas fa-file-pdf fs-2 text-seeker mb-2" style="color: var(--color-seeker-primary);"></i>
+            <h6 class="fw-bold mb-1 small text-white">Upload your resume</h6>
+            <p class="text-white-50 small mb-3" style="font-size: 0.75rem;">Keep your resume updated for recommendations.</p>
+            <input type="file" id="side-resume-file" accept=".pdf" class="d-none" onchange="uploadResumeFile(this)">
+            <button class="btn btn-primary-seeker btn-sm rounded-pill px-3 py-1.5 w-100" onclick="document.getElementById('side-resume-file').click()"><i class="fas fa-upload me-1"></i>Upload Resume</button>
+        </div>
+    </div>
+
+    <!-- Dashboard Content Wrapper -->
+    <div class="dashboard-wrapper">
+        <!-- Dashboard Top Header Bar -->
+        <header class="dashboard-header">
+            <h5 class="fw-bold text-dark mb-0"><i class="fas fa-bars me-2 d-lg-none" style="cursor: pointer;"></i>Candidate Dashboard</h5>
+            <div class="d-flex align-items-center gap-3">
+                <div class="position-relative" style="cursor: pointer;" onclick="switchSection('notifications-sec', document.querySelector('.nav-link-side[onclick*=\'notifications-sec\']'))">
+                    <i class="far fa-bell fs-5 text-secondary"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle d-none" id="header-unread-dot"></span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <img id="header-avatar" src="/uploads/photos/image3.jpg" alt="Candidate Avatar" class="rounded-circle border" style="width: 38px; height: 38px; object-fit: cover;">
+                    <span class="fw-semibold text-secondary d-none d-md-inline" id="header-name">Candidate</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: DASHBOARD MAIN -->
+        <section id="dashboard-sec" class="dashboard-section-tab">
+            <div class="mb-4">
+                <h3 class="fw-bold mb-1 text-dark" id="welcome-text">Welcome back, Candidate!</h3>
+                <p class="text-secondary mb-0">Find the right job and build your career</p>
+            </div>
+
+            <!-- Stats Counters -->
+            <div class="row g-4 mb-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-recommended">0</h3>
+                            <span class="text-muted small">Recommended Jobs</span>
+                        </div>
+                        <div class="stat-icon bg-primary-subtle text-primary"><i class="fas fa-briefcase"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-applications">0</h3>
+                            <span class="text-muted small">Total Applications</span>
+                        </div>
+                        <div class="stat-icon bg-success-subtle text-success"><i class="fas fa-paper-plane"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-interviews">0</h3>
+                            <span class="text-muted small">Interviews Scheduled</span>
+                        </div>
+                        <div class="stat-icon bg-warning-subtle text-warning"><i class="fas fa-calendar-alt"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-saved">0</h3>
+                            <span class="text-muted small">Saved Jobs</span>
+                        </div>
+                        <div class="stat-icon bg-info-subtle text-info"><i class="fas fa-heart"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Grid: Recommended Jobs & Saved Jobs -->
+                <div class="col-xl-5">
+                    <!-- Recommended Jobs List -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 mb-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">Recommended Jobs</h5>
+                            <a href="/jobs.html" class="text-theme text-decoration-none small fw-semibold">View All</a>
+                        </div>
+                        <div id="recommended-jobs-list" style="max-height: 380px; overflow-y: auto; padding-right: 5px;">
+                            <!-- Seeded recommended jobs loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Saved Jobs -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">Saved Jobs</h5>
+                            <a href="#" class="text-theme text-decoration-none small fw-semibold" onclick="switchSection('saved-sec', document.querySelector('.nav-link-side[onclick*=\'saved-sec\']'))">Manage</a>
+                        </div>
+                        <div id="saved-jobs-list" style="max-height: 250px; overflow-y: auto;">
+                            <!-- Saved list -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle/Right Grid: Application Status & Profile Completion -->
+                <div class="col-xl-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 mb-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Recent Application Status</h5>
+                        <div id="timeline-container">
+                            <p class="text-muted small mb-0">You have no active applications.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Recent Applications</h5>
+                        <div id="dashboard-recent-apps" style="max-height: 250px; overflow-y: auto;">
+                            <!-- Applications list -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Profile wheel & Quick links -->
+                <div class="col-xl-3">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 mb-4 bg-white text-center">
+                        <h5 class="fw-bold text-dark mb-3 text-start">Profile Completion</h5>
+                        <div class="profile-completion-box">
+                            <div class="progress-wheel">
+                                <svg width="120" height="120">
+                                    <circle class="bg-circle" cx="60" cy="60" r="50"></circle>
+                                    <circle class="progress-circle" id="completion-circle" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+                                </svg>
+                                <span class="percentage" id="completion-text">0%</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">Complete Your Profile</h6>
+                            <p class="text-secondary small mb-3">A complete profile attracts 4x more recruiter interactions.</p>
+                            <button class="btn btn-outline-primary btn-sm rounded-pill px-4" onclick="switchSection('profile-sec', document.querySelector('.nav-link-side[onclick*=\'profile-sec\']'))">Update Profile</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 mb-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Quick Actions</h5>
+                        <a href="/jobs.html" class="quick-action-link"><span class="small fw-semibold"><i class="fas fa-search text-primary me-2"></i>Search Jobs</span><i class="fas fa-chevron-right text-muted"></i></a>
+                        <a href="#" class="quick-action-link" onclick="switchSection('profile-sec', document.querySelector('.nav-link-side[onclick*=\'profile-sec\']')); return false;"><span class="small fw-semibold"><i class="fas fa-file-pdf text-success me-2"></i>Update Resume</span><i class="fas fa-chevron-right text-muted"></i></a>
+                        <a href="#" class="quick-action-link" onclick="showToast('Skill assessment is coming soon!', 'info'); return false;"><span class="small fw-semibold"><i class="fas fa-award text-warning me-2"></i>Skill Assessment</span><i class="fas fa-chevron-right text-muted"></i></a>
+                        <a href="#" class="quick-action-link" onclick="showToast('Career tip articles are coming soon!', 'info'); return false;"><span class="small fw-semibold"><i class="fas fa-lightbulb text-info me-2"></i>Career Tips</span><i class="fas fa-chevron-right text-muted"></i></a>
+                    </div>
+
+                    <!-- Get Notified Toggle -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white d-flex flex-row justify-content-between align-items-center">
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Get Notified</h6>
+                            <small class="text-secondary" style="font-size: 0.75rem;">Receive mail alerts for new matching jobs.</small>
+                        </div>
+                        <label class="switch-toggle">
+                            <input type="checkbox" checked onchange="showToast('Notification preferences updated!', 'success')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: SAVED JOBS SECTION -->
+        <section id="saved-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-heart text-danger me-2"></i>Bookmarked Jobs</h4>
+                <div class="row g-3" id="saved-jobs-grid">
+                    <!-- Bookmarked list cards loaded dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: APPLIED JOBS SECTION -->
+        <section id="applied-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-paper-plane text-success me-2"></i>Your Applications</h4>
+                <div class="table-responsive border-0 shadow-none">
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>Job Details</th>
+                                <th>Company</th>
+                                <th>Applied On</th>
+                                <th>Status</th>
+                                <th>Resume File</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="applied-jobs-table-body">
+                            <!-- Table rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: MY PROFILE SECTION -->
+        <section id="profile-sec" class="dashboard-section-tab d-none">
+            <div class="row g-4">
+                <!-- Avatar & Resume Info -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white text-center mb-4">
+                        <h5 class="fw-bold text-dark mb-4 text-start">Profile Image</h5>
+                        
+                        <div class="avatar-upload mb-3">
+                            <div class="avatar-edit">
+                                <input type='file' id="imageUpload" accept=".png, .jpg, .jpeg" onchange="uploadAvatarImage(this)" />
+                                <label for="imageUpload"><i class="fas fa-pencil-alt"></i></label>
+                            </div>
+                            <div class="avatar-preview">
+                                <img id="profile-avatar-preview" src="/uploads/photos/image3.jpg" alt="Avatar Preview" />
+                            </div>
+                        </div>
+                        <h6 class="fw-bold mb-1" id="profile-name">Candidate Name</h6>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 text-uppercase small mb-4">Job Seeker</span>
+                        
+                        <div class="border-top pt-4 text-start">
+                            <h6 class="fw-bold mb-2">Resume Document</h6>
+                            <div class="d-flex align-items-center justify-content-between p-3 bg-light rounded-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fas fa-file-pdf text-danger fs-4"></i>
+                                    <div>
+                                        <span class="small fw-semibold d-block text-truncate" style="max-width: 130px;" id="resume-filename">No Resume</span>
+                                        <span class="text-secondary" style="font-size: 0.7rem;" id="resume-upload-date">Not uploaded yet</span>
+                                    </div>
+                                </div>
+                                <a id="resume-download-btn" href="#" class="btn btn-outline-primary btn-sm rounded-pill disabled" target="_blank"><i class="fas fa-download"></i></a>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <input type="file" id="profile-resume-file" accept=".pdf" class="d-none" onchange="uploadResumeFile(this)">
+                                <button class="btn btn-primary-seeker btn-sm rounded-pill w-100" onclick="document.getElementById('profile-resume-file').click()"><i class="fas fa-upload me-1"></i>Upload New PDF Resume</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Change Password -->
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-4">Change Password</h5>
+                        <form id="change-password-form">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Current Password</label>
+                                <input type="password" class="form-control rounded-3" id="old-password" required placeholder="••••••••">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">New Password</label>
+                                <input type="password" class="form-control rounded-3" id="new-password" required placeholder="••••••••">
+                            </div>
+                            <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill w-100 fw-semibold">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Form Fields Profile Details -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h4 class="fw-bold text-dark mb-4">Profile & Experience Details</h4>
+                        <form id="profile-details-form">
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Full Name</label>
+                                    <input type="text" class="form-control rounded-3" id="profile-fullName" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Email Address (Read-only)</label>
+                                    <input type="email" class="form-control rounded-3 bg-light" id="profile-email" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Contact Number</label>
+                                    <input type="tel" class="form-control rounded-3" id="profile-contact" required>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-3 border-top pt-4">Resume Fields</h5>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Skills (Comma-separated)</label>
+                                <input type="text" class="form-control rounded-3" id="profile-skills" placeholder="Java, Spring Boot, MySQL, CSS">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Professional Experience Details</label>
+                                <textarea class="form-control rounded-3" id="profile-experience" rows="4" placeholder="Mention past organizations, job titles, and duration..."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Educational Background</label>
+                                <textarea class="form-control rounded-3" id="profile-education" rows="3" placeholder="Mention degrees, specialization, and college..."></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary-seeker px-5 py-2.5 rounded-pill fw-semibold btn-hover-grow">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: NOTIFICATIONS SECTION -->
+        <section id="notifications-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-bell text-primary me-2"></i>Notifications Log</h4>
+                <div id="notifications-list" class="list-group list-group-flush">
+                    <!-- Notifications -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom scripts -->
+    <script src="/js/app.js"></script>
+    <script>
+        let currentUser = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check auth, redirect if unauthorized
+            currentUser = await checkAuthAndRedirect(['JOB_SEEKER']);
+            if (!currentUser) return;
+
+            // Load header name and avatar
+            document.getElementById('header-name').textContent = currentUser.fullName;
+            if (currentUser.profilePicture) {
+                document.getElementById('header-avatar').src = currentUser.profilePicture;
+                document.getElementById('profile-avatar-preview').src = currentUser.profilePicture;
+            }
+
+            // Welcome message
+            document.getElementById('welcome-text').textContent = `Welcome back, ${currentUser.fullName.split(' ')[0]}!`;
+
+            // Load all sections data
+            loadDashboardData();
+            loadProfileFields();
+
+            // Toggle sidebar for small screens
+            document.querySelector('.fa-bars').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('show');
+            });
+
+            // Handle Profile submission
+            document.getElementById('profile-details-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const payload = {
+                    fullName: document.getElementById('profile-fullName').value,
+                    contactNumber: document.getElementById('profile-contact').value,
+                    skills: document.getElementById('profile-skills').value,
+                    experienceDetails: document.getElementById('profile-experience').value,
+                    educationDetails: document.getElementById('profile-education').value
+                };
+
+                try {
+                    const res = await fetch('/api/profile/seeker', {
+                        method: 'PUT',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (res.ok) {
+                        showToast("Profile details updated successfully!", "success");
+                        // Refresh cache
+                        currentUser = await getCurrentUser();
+                        document.getElementById('header-name').textContent = currentUser.fullName;
+                        document.getElementById('profile-name').textContent = currentUser.fullName;
+                        calculateProfileCompletion();
+                    } else {
+                        showToast("Failed to update profile", "error");
+                    }
+                } catch (e) {
+                    showToast("Error updating details", "error");
+                }
+            });
+
+            // Handle Password submission
+            document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const oldPassword = document.getElementById('old-password').value;
+                const newPassword = document.getElementById('new-password').value;
+
+                try {
+                    const res = await fetch('/api/auth/change-password', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ oldPassword, newPassword })
+                    });
+                    if (res.ok) {
+                        showToast("Password updated successfully!", "success");
+                        document.getElementById('change-password-form').reset();
+                    } else {
+                        const data = await res.json();
+                        showToast(data.message || "Failed to update password", "error");
+                    }
+                } catch (err) {
+                    showToast("Server communication error", "error");
+                }
+            });
+        });
+
+        // Switch tabs inside dashboard
+        function switchSection(secId, element) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section-tab').forEach(sec => {
+                sec.classList.add('d-none');
+            });
+            // Show target section
+            document.getElementById(secId).classList.remove('d-none');
+
+            // Set active class on sidebar links
+            document.querySelectorAll('.nav-link-side').forEach(lnk => {
+                lnk.classList.remove('active');
+            });
+            if (element) {
+                element.classList.add('active');
+            }
+
+            // Close sidebar show class on small devices
+            document.getElementById('sidebar').classList.remove('show');
+            
+            // Reload section data if needed
+            if (secId === 'dashboard-sec') {
+                loadDashboardData();
+            } else if (secId === 'saved-sec') {
+                loadSavedJobs();
+            } else if (secId === 'applied-sec') {
+                loadAppliedJobs();
+            } else if (secId === 'notifications-sec') {
+                loadNotifications();
+            }
+        }
+
+        async function loadProfileFields() {
+            document.getElementById('profile-fullName').value = currentUser.fullName;
+            document.getElementById('profile-email').value = currentUser.email;
+            document.getElementById('profile-contact').value = currentUser.contactNumber || '';
+            document.getElementById('profile-name').textContent = currentUser.fullName;
+
+            // Fetch resume fields if any
+            try {
+                const response = await fetch(`/api/jobs`); // trigger H2 context check, then get current profile resume
+                const meRes = await fetch(`/api/auth/me`);
+                if (meRes.ok) {
+                    const freshUser = await meRes.json();
+                    
+                    // Fetch Seeker's Resume info
+                    // We can also fetch via service if API existed, or we extract from DB inside endpoint
+                    // Let's call /api/applications/seeker to extract resume path
+                    const appRes = await fetch('/api/applications/seeker');
+                    if (appRes.ok) {
+                        const apps = await appRes.json();
+                        if (apps.length > 0) {
+                            const lastApp = apps[apps.length - 1];
+                            if (lastApp.resumePath) {
+                                updateResumeUI(lastApp.resumePath, lastApp.appliedDate);
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Resume retrieve error", e);
+            }
+
+            calculateProfileCompletion();
+        }
+
+        function updateResumeUI(path, dateStr) {
+            const filename = path.split('/').pop().substring(37); // Strip UUID prefix
+            document.getElementById('resume-filename').textContent = filename;
+            document.getElementById('resume-upload-date').textContent = "Uploaded: " + formatDate(dateStr || new Date());
+            
+            const btn = document.getElementById('resume-download-btn');
+            btn.href = path;
+            btn.classList.remove('disabled');
+        }
+
+        async function calculateProfileCompletion() {
+            let percentage = 15; // default for login signup info
+            if (currentUser.fullName) percentage += 15;
+            if (currentUser.contactNumber) percentage += 15;
+            if (currentUser.profilePicture) percentage += 15;
+
+            // Get resume details if any
+            try {
+                // Mock endpoint to see details
+                const appRes = await fetch('/api/applications/seeker');
+                if (appRes.ok) {
+                    const apps = await appRes.json();
+                    if (apps.length > 0 && apps[0].resumePath) {
+                        percentage += 20; // Resume file
+                    }
+                }
+            } catch (e) {}
+
+            // Experience, Skills, Education fields
+            // Just simulate checking the inputs if they have values
+            if (document.getElementById('profile-skills').value) percentage += 10;
+            if (document.getElementById('profile-experience').value) percentage += 10;
+            if (document.getElementById('profile-education').value) percentage += 10;
+
+            if (percentage > 100) percentage = 100;
+
+            // Update UI SVG Circle
+            const strokeDash = 314;
+            const offset = strokeDash - (percentage / 100) * strokeDash;
+            document.getElementById('completion-circle').style.strokeDashoffset = offset;
+            document.getElementById('completion-text').textContent = `${percentage}%`;
+        }
+
+        async function uploadAvatarImage(input) {
+            if (input.files.length === 0) return;
+            const formData = new FormData();
+            formData.append('photo', input.files[0]);
+
+            try {
+                const res = await fetch('/api/auth/upload-photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    showToast("Avatar image updated!", "success");
+                    document.getElementById('profile-avatar-preview').src = data.photoUrl;
+                    document.getElementById('header-avatar').src = data.photoUrl;
+                    
+                    // Update user cash
+                    currentUser = await getCurrentUser();
+                } else {
+                    showToast("Failed to upload avatar", "error");
+                }
+            } catch (e) {
+                showToast("Network error uploading avatar", "error");
+            }
+        }
+
+        async function uploadResumeFile(input) {
+            if (input.files.length === 0) return;
+            const formData = new FormData();
+            formData.append('resume', input.files[0]);
+            formData.append('jobId', '1'); // Dummy apply trigger mapping to trigger parser saving
+            formData.append('coverLetter', 'Direct resume update upload from profile.');
+
+            try {
+                const res = await fetch('/api/applications/apply', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    const app = await res.json();
+                    showToast("Resume document uploaded!", "success");
+                    updateResumeUI(app.resumePath, app.appliedDate);
+                    calculateProfileCompletion();
+                } else {
+                    showToast("Failed to upload resume PDF", "error");
+                }
+            } catch (e) {
+                showToast("Network error uploading resume", "error");
+            }
+        }
+
+        async function loadDashboardData() {
+            initDashboardNotifications(currentUser.id);
+            
+            // Check unread notifications dot
+            try {
+                const notifyRes = await fetch('/api/admin/notifications/unread');
+                if (notifyRes.ok) {
+                    const n = await notifyRes.json();
+                    if (n.unreadCount > 0) {
+                        document.getElementById('header-unread-dot').classList.remove('d-none');
+                    } else {
+                        document.getElementById('header-unread-dot').classList.add('d-none');
+                    }
+                }
+            } catch (e) {}
+
+            try {
+                // Fetch stats counts
+                const resJobs = await fetch('/api/jobs');
+                const resApps = await fetch('/api/applications/seeker');
+                const resSaved = await fetch('/api/jobs/saved');
+
+                if (resJobs.ok && resApps.ok && resSaved.ok) {
+                    const jobs = await resJobs.json();
+                    const apps = await resApps.json();
+                    const saved = await resSaved.json();
+
+                    document.getElementById('stat-recommended').textContent = jobs.length;
+                    document.getElementById('stat-applications').textContent = apps.length;
+                    document.getElementById('stat-saved').textContent = saved.length;
+
+                    // Compute interviews: count apps with INTERVIEW_SCHEDULED status
+                    const interviewsCount = apps.filter(a => a.status === 'INTERVIEW_SCHEDULED').length;
+                    document.getElementById('stat-interviews').textContent = interviewsCount;
+
+                    // Render recommended list
+                    renderRecommendedJobs(jobs);
+                    // Render recent saved list
+                    renderRecentSaved(saved);
+                    // Render application status timeline (use the latest application)
+                    renderApplicationTimeline(apps);
+                    
+                    // Render dashboard recent apps
+                    renderDashboardRecentApps(apps);
+                }
+            } catch (e) {
+                console.error("Dashboard counts load failed", e);
+            }
+        }
+
+        function renderRecommendedJobs(jobs) {
+            const list = document.getElementById('recommended-jobs-list');
+            list.innerHTML = '';
+            
+            const activeJobs = jobs.filter(j => j.active).slice(0, 3);
+            if (activeJobs.length === 0) {
+                list.innerHTML = `<p class="text-muted small text-center my-3">No recommended jobs.</p>`;
+                return;
+            }
+
+            activeJobs.forEach(job => {
+                const div = document.createElement('div');
+                div.className = 'd-flex align-items-center justify-content-between p-3 border-bottom';
+                div.innerHTML = `
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="${job.companyLogo || 'https://via.placeholder.com/40'}" alt="${job.companyName}" class="rounded border" style="width: 40px; height: 40px; object-fit: cover;">
+                        <div>
+                            <h6 class="fw-bold mb-0" style="font-size: 0.9rem;"><a href="/jobs.html" class="text-dark text-decoration-none">${job.title}</a></h6>
+                            <span class="text-secondary" style="font-size: 0.75rem;">${job.companyName} &bull; ${job.location}</span>
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-primary rounded border small" style="font-size: 0.7rem;">${job.type}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function renderRecentSaved(saved) {
+            const list = document.getElementById('saved-jobs-list');
+            list.innerHTML = '';
+
+            const recent = saved.slice(0, 2);
+            if (recent.length === 0) {
+                list.innerHTML = `<p class="text-muted small text-center my-3">No saved jobs.</p>`;
+                return;
+            }
+
+            recent.forEach(job => {
+                const div = document.createElement('div');
+                div.className = 'd-flex align-items-center gap-2 py-2 border-bottom';
+                div.innerHTML = `
+                    <i class="fas fa-heart text-danger me-2"></i>
+                    <div>
+                        <h6 class="fw-bold mb-0" style="font-size: 0.85rem;"><a href="/jobs.html" class="text-dark text-decoration-none">${job.title}</a></h6>
+                        <span class="text-secondary" style="font-size: 0.7rem;">${job.companyName || 'Employer'} &bull; ${job.salaryRange || 'Disclosed'}</span>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function renderApplicationTimeline(apps) {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+
+            if (apps.length === 0) {
+                container.innerHTML = `<p class="text-muted small text-center my-3">You have no active applications.</p>`;
+                return;
+            }
+
+            // Get the latest application
+            const latest = apps[apps.length - 1];
+            const status = latest.status;
+
+            // Generate timeline states: APPLIED -> UNDER_REVIEW -> SHORTLISTED/INTERVIEW_SCHEDULED -> ACCEPTED or REJECTED
+            const states = [
+                { key: 'APPLIED', title: 'Applied', desc: 'Application received by company' },
+                { key: 'UNDER_REVIEW', title: 'Under Review', desc: 'HR checking resume details' },
+                { key: 'SHORTLISTED', title: 'Shortlisted', desc: 'Qualified for evaluation rounds' },
+                { key: 'INTERVIEW_SCHEDULED', title: 'Interview Scheduled', desc: 'Interview round setup' },
+                { key: 'ACCEPTED', title: 'Hired / Accepted', desc: 'Offer letter extended!' }
+            ];
+
+            const ul = document.createElement('ul');
+            ul.className = 'application-timeline';
+            
+            // Check if rejected
+            if (status === 'REJECTED') {
+                ul.innerHTML = `
+                    <li class="timeline-item completed">
+                        <div class="timeline-title">Applied</div>
+                        <div class="timeline-desc">Application received by company.</div>
+                    </li>
+                    <li class="timeline-item rejected">
+                        <div class="timeline-title text-danger">Rejected</div>
+                        <div class="timeline-desc">Not selected for this opening.</div>
+                    </li>
+                `;
+                container.appendChild(ul);
+                return;
+            }
+
+            // Find current state index
+            let currentIndex = states.findIndex(s => s.key === status);
+            if (currentIndex === -1) currentIndex = 0; // Default
+
+            states.forEach((state, idx) => {
+                let statusClass = '';
+                if (idx <= currentIndex) {
+                    statusClass = 'completed active';
+                }
+                const li = document.createElement('li');
+                li.className = `timeline-item ${statusClass}`;
+                li.innerHTML = `
+                    <div class="timeline-title">${state.title}</div>
+                    <div class="timeline-desc">${state.desc}</div>
+                `;
+                ul.appendChild(li);
+            });
+
+            container.appendChild(ul);
+        }
+
+        function renderDashboardRecentApps(apps) {
+            const list = document.getElementById('dashboard-recent-apps');
+            list.innerHTML = '';
+
+            const recent = apps.slice(-2).reverse();
+            if (recent.length === 0) {
+                list.innerHTML = `<p class="text-muted small text-center my-3">No recent applications.</p>`;
+                return;
+            }
+
+            recent.forEach(app => {
+                let badgeColor = 'bg-primary';
+                if (app.status === 'SHORTLISTED') badgeColor = 'bg-success';
+                else if (app.status === 'REJECTED') badgeColor = 'bg-danger';
+                else if (app.status === 'INTERVIEW_SCHEDULED') badgeColor = 'bg-warning text-dark';
+                else if (app.status === 'UNDER_REVIEW') badgeColor = 'bg-info text-white';
+
+                const div = document.createElement('div');
+                div.className = 'd-flex align-items-center justify-content-between py-2 border-bottom';
+                div.innerHTML = `
+                    <div>
+                        <h6 class="fw-bold mb-0" style="font-size: 0.85rem;">${app.jobTitle}</h6>
+                        <span class="text-secondary" style="font-size: 0.7rem;">${app.companyName}</span>
+                    </div>
+                    <span class="badge ${badgeColor} rounded-pill font-size: 0.7rem;">${app.status.replace('_', ' ')}</span>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function loadSavedJobs() {
+            try {
+                const res = await fetch('/api/jobs/saved');
+                if (res.ok) {
+                    const saved = await res.json();
+                    const grid = document.getElementById('saved-jobs-grid');
+                    grid.innerHTML = '';
+
+                    if (saved.length === 0) {
+                        grid.innerHTML = `
+                            <div class="col-12 text-center py-4">
+                                <p class="text-muted small">No bookmarked jobs. Explore jobs and click the heart icon to save.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    saved.forEach(job => {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-6';
+                        col.innerHTML = `
+                            <div class="job-card h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <img src="${job.companyLogo || 'https://via.placeholder.com/40'}" alt="${job.companyName}" class="rounded border" style="width: 40px; height: 40px; object-fit: cover;">
+                                        <div>
+                                            <h6 class="fw-bold mb-0">${job.title}</h6>
+                                            <small class="text-primary">${job.companyName}</small>
+                                        </div>
+                                    </div>
+                                    <p class="text-secondary small mb-3"><i class="fas fa-map-marker-alt me-1"></i>${job.location} &bull; ${job.type}</p>
+                                </div>
+                                <div class="border-top pt-2 d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold small text-dark">${job.salaryRange || 'Not disclosed'}</span>
+                                    <div>
+                                        <a href="/jobs.html" class="btn btn-outline-primary btn-sm rounded-pill px-3">Apply</a>
+                                        <button class="btn btn-sm btn-outline-danger border-0" onclick="removeSavedJob(${job.id})"><i class="fas fa-trash"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(col);
+                    });
+                }
+            } catch (e) {
+                showToast("Failed to fetch saved jobs", "error");
+            }
+        }
+
+        async function removeSavedJob(jobId) {
+            try {
+                const res = await fetch(`/api/jobs/${jobId}/unsave`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast("Job removed from saved list", "success");
+                    loadSavedJobs();
+                }
+            } catch (e) {
+                showToast("Network error", "error");
+            }
+        }
+
+        async function loadAppliedJobs() {
+            try {
+                const res = await fetch('/api/applications/seeker');
+                if (res.ok) {
+                    const apps = await res.json();
+                    const tbody = document.getElementById('applied-jobs-table-body');
+                    tbody.innerHTML = '';
+
+                    if (apps.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted small">You have not submitted any applications yet.</td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    apps.forEach(app => {
+                        let statusBadge = 'bg-primary';
+                        if (app.status === 'SHORTLISTED') statusBadge = 'bg-success';
+                        else if (app.status === 'REJECTED') statusBadge = 'bg-danger';
+                        else if (app.status === 'INTERVIEW_SCHEDULED') statusBadge = 'bg-warning text-dark';
+                        else if (app.status === 'UNDER_REVIEW') statusBadge = 'bg-info text-white';
+
+                        const filename = app.resumePath.split('/').pop().substring(37); // Strip UUID prefix
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>
+                                <span class="fw-bold text-dark d-block">${app.jobTitle}</span>
+                                <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${app.location || 'Remote'} &bull; ${app.type}</small>
+                            </td>
+                            <td><span class="fw-semibold text-primary">${app.companyName}</span></td>
+                            <td>${formatDate(app.appliedDate)}</td>
+                            <td><span class="badge ${statusBadge} rounded-pill">${app.status.replace('_', ' ')}</span></td>
+                            <td><a href="${app.resumePath}" target="_blank" class="text-decoration-none text-theme fw-medium"><i class="fas fa-file-pdf text-danger me-1"></i>${filename}</a></td>
+                            <td>
+                                <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="cancelApplication(${app.id})"><i class="fas fa-times me-1"></i>Cancel</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (e) {
+                showToast("Failed to fetch applications", "error");
+            }
+        }
+
+        async function cancelApplication(appId) {
+            if (!confirm("Are you sure you want to cancel this application?")) return;
+            try {
+                const res = await fetch(`/api/applications/${appId}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast("Application cancelled successfully!", "success");
+                    loadAppliedJobs();
+                } else {
+                    showToast("Failed to cancel application", "error");
+                }
+            } catch (e) {
+                showToast("Network error", "error");
+            }
+        }
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch('/api/admin/notifications');
+                if (res.ok) {
+                    const list = document.getElementById('notifications-list');
+                    list.innerHTML = '';
+                    const notifications = await res.json();
+
+                    if (notifications.length === 0) {
+                        list.innerHTML = `
+                            <div class="text-center py-5">
+                                <i class="far fa-bell-slash text-muted mb-3 fs-2"></i>
+                                <p class="text-secondary small">No notification logs recorded.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    notifications.forEach(n => {
+                        const item = document.createElement('div');
+                        item.className = `list-group-item list-group-item-action py-3 px-4 d-flex justify-content-between align-items-center border-bottom border-light ${n.readStatus ? '' : 'bg-light'}`;
+                        item.innerHTML = `
+                            <div>
+                                <p class="mb-1 text-dark fs-6 ${n.readStatus ? '' : 'fw-semibold'}">${n.message}</p>
+                                <small class="text-muted"><i class="far fa-clock me-1"></i>${formatDate(n.sentAt)}</small>
+                            </div>
+                            ${n.readStatus ? '' : `<button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1" onclick="markNotificationAsRead(${n.id}, this)">Mark Read</button>`}
+                        `;
+                        list.appendChild(item);
+                    });
+                }
+            } catch (e) {
+                showToast("Failed to load notifications", "error");
+            }
+        }
+
+        async function markNotificationAsRead(id, button) {
+            try {
+                const res = await fetch(`/api/admin/notifications/${id}/read`, { method: 'PUT' });
+                if (res.ok) {
+                    button.remove();
+                    // Reload counts
+                    loadDashboardData();
+                    loadNotifications();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>

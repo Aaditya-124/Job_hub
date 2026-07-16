@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Sign In</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom styling -->
+    <link href="/css/main.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f3f4f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+        .auth-card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+            border: 1px solid var(--color-border);
+            max-width: 900px;
+            width: 95%;
+            overflow: hidden;
+        }
+        .theme-seeker {
+            --theme-color: var(--color-seeker-primary);
+            --theme-color-hover: var(--color-seeker-primary-hover);
+            --theme-bg-light: var(--color-seeker-bg-light);
+        }
+        .theme-recruiter {
+            --theme-color: var(--color-recruiter-primary);
+            --theme-color-hover: var(--color-recruiter-primary-hover);
+            --theme-bg-light: var(--color-recruiter-bg-light);
+        }
+        .theme-admin {
+            --theme-color: var(--color-admin-primary);
+            --theme-color-hover: var(--color-admin-primary-hover);
+            --theme-bg-light: var(--color-admin-bg-light);
+        }
+        .btn-theme {
+            background-color: var(--theme-color);
+            border-color: var(--theme-color);
+            color: white;
+            transition: all 0.2s;
+        }
+        .btn-theme:hover {
+            background-color: var(--theme-color-hover);
+            border-color: var(--theme-color-hover);
+            color: white;
+        }
+        .text-theme {
+            color: var(--theme-color) !important;
+        }
+        .bg-theme-light {
+            background-color: var(--theme-bg-light) !important;
+        }
+        .auth-banner {
+            background-size: cover;
+            background-position: center;
+            padding: 3rem;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: #0b1329;
+            position: relative;
+        }
+        .auth-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(11, 19, 41, 0.7);
+            z-index: 1;
+        }
+        .auth-banner-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body class="theme-seeker" id="auth-body">
+
+    <div class="auth-card">
+        <div class="row g-0">
+            <!-- Left Illustration column -->
+            <div class="col-lg-5 d-none d-lg-flex auth-banner" style="background-image: url('https://images.unsplash.com/photo-1586281380349-632531db7ed4?q=80&w=600&auto=format&fit=crop');">
+                <div class="auth-banner-content">
+                    <div>
+                        <a href="/index.html"><img src="logo.png" alt="JobHub" style="height:48px; width:auto; filter:brightness(0) invert(1);"></a>
+                        <p class="mt-2 text-light" style="font-size: 0.9rem;">Find jobs. Build career.</p>
+                    </div>
+                    <div class="my-5">
+                        <h2 class="fw-bold fs-2" id="banner-title">Welcome Back Candidate!</h2>
+                        <p class="text-light-50 mt-2" id="banner-text">Login to access your applications, saved job list, and update your resume profile.</p>
+                    </div>
+                    <div>
+                        <p class="mb-0 small text-white-50">&copy; 2026 JobHub Portal.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right form column -->
+            <div class="col-lg-7 p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold mb-0">Sign In</h3>
+                    <a href="/index.html" class="text-decoration-none text-muted small"><i class="fas fa-arrow-left me-1"></i> Home</a>
+                </div>
+                
+                <!-- Role selection tab header -->
+                <ul class="nav nav-tabs auth-panel-nav border-bottom mb-4" id="roleTabs" role="tablist">
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link w-100 active seeker-tab" id="seeker-tab" data-bs-toggle="tab" type="button" role="tab" onclick="switchTheme('JOB_SEEKER')"><i class="fas fa-user me-2"></i>Job Seeker</button>
+                    </li>
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link w-100 recruiter-tab" id="recruiter-tab" data-bs-toggle="tab" type="button" role="tab" onclick="switchTheme('RECRUITER')"><i class="fas fa-building me-2"></i>Recruiter</button>
+                    </li>
+                    <li class="nav-item flex-fill" role="presentation">
+                        <button class="nav-link w-100 admin-tab" id="admin-tab" data-bs-toggle="tab" type="button" role="tab" onclick="switchTheme('ADMIN')"><i class="fas fa-user-shield me-2"></i>Admin</button>
+                    </li>
+                </ul>
+                
+                <!-- Login form -->
+                <form id="login-form">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" id="email-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fas fa-envelope"></i></span>
+                            <input type="email" class="form-control border-start-0 ps-0 rounded-end-3" id="email" required placeholder="name@example.com">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label fw-semibold mb-0">Password</label>
+                            <a href="#" class="text-decoration-none text-theme small fw-medium">Forgot Password?</a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control border-start-0 ps-0 rounded-end-3" id="password" required placeholder="••••••••">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4 form-check d-flex justify-content-between align-items-center">
+                        <div>
+                            <input type="checkbox" class="form-check-input" id="rememberMe">
+                            <label class="form-check-label text-secondary small" for="rememberMe">Remember me</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-theme w-100 py-2.5 rounded-pill fw-semibold mb-4 btn-hover-grow">Sign In</button>
+                    
+                    <div class="text-center">
+                        <span class="text-secondary small">Don't have an account?</span>
+                        <a href="/register.html" class="text-decoration-none text-theme fw-semibold small ms-1" id="signup-link">Create Account</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom script -->
+    <script src="/js/app.js"></script>
+    <script>
+        let currentRole = 'JOB_SEEKER';
+
+        // Switch color scheme and text based on role tabs
+        function switchTheme(role) {
+            currentRole = role;
+            const body = document.getElementById('auth-body');
+            const bannerTitle = document.getElementById('banner-title');
+            const bannerText = document.getElementById('banner-text');
+            const emailLabel = document.getElementById('email-label');
+            const signupLink = document.getElementById('signup-link');
+
+            body.className = ''; // Reset classes
+            
+            if (role === 'JOB_SEEKER') {
+                body.classList.add('theme-seeker');
+                bannerTitle.textContent = "Welcome Back Candidate!";
+                bannerText.textContent = "Login to access your applications, saved job list, and update your resume profile.";
+                emailLabel.textContent = "Email Address";
+                signupLink.href = "/register.html?role=JOB_SEEKER";
+                signupLink.style.display = 'inline-block';
+            } else if (role === 'RECRUITER') {
+                body.classList.add('theme-recruiter');
+                bannerTitle.textContent = "Access Recruiter Panel!";
+                bannerText.textContent = "Log in to post job vacancies, evaluate applications, download candidate resumes, and update company details.";
+                emailLabel.textContent = "Email / Company Email";
+                signupLink.href = "/register.html?role=RECRUITER";
+                signupLink.style.display = 'inline-block';
+            } else if (role === 'ADMIN') {
+                body.classList.add('theme-admin');
+                bannerTitle.textContent = "Welcome Admin!";
+                bannerText.textContent = "Access the Administrator portal to verify corporate profiles, audit reports, configure lookups, and manage accounts.";
+                emailLabel.textContent = "Username / Email";
+                signupLink.style.display = 'none'; // Hide registration link for admin
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if role passed in URL parameters
+            const params = new URLSearchParams(window.location.search);
+            const roleParam = params.get('role');
+            if (roleParam === 'RECRUITER') {
+                document.getElementById('recruiter-tab').click();
+            } else if (roleParam === 'ADMIN') {
+                document.getElementById('admin-tab').click();
+            }
+
+            // Handle login submit
+            document.getElementById('login-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const response = await fetch('/api/auth/login', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ email, password })
+                    });
+                    
+                    if (response.ok) {
+                        const user = await response.json();
+                        // Verify that the logged-in user matches the selected role
+                        if (user.role !== currentRole) {
+                            showToast(`Account found, but role is ${user.role}. Logging in as ${user.role} instead.`, "info");
+                        }
+                        
+                        showToast("Sign in successful!", "success");
+                        
+                        setTimeout(() => {
+                            if (user.role === 'JOB_SEEKER') window.location.href = '/seeker-dashboard.html';
+                            else if (user.role === 'RECRUITER') window.location.href = '/recruiter-dashboard.html';
+                            else if (user.role === 'ADMIN') window.location.href = '/admin-dashboard.html';
+                        }, 800);
+                    } else {
+                        const data = await response.json();
+                        showToast(data.message || "Invalid credentials", "error");
+                    }
+                } catch (err) {
+                    showToast("Server communication error", "error");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

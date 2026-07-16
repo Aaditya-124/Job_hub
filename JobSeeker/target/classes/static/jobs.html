@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Browse Jobs</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom styling -->
+    <link href="/css/main.css" rel="stylesheet">
+    <style>
+        .jobs-header {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .filter-section {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--color-border);
+            box-shadow: var(--card-shadow);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand" href="/index.html">
+                <img src="/logo.png" alt="JobHub" style="height:48px; width:auto;">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="/index.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/jobs.html">Jobs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/companies.html">Companies</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/index.html#about-section">About Us</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/index.html#contact-section">Contact</a></li>
+                </ul>
+                <div class="d-flex align-items-center" id="navbar-auth-section">
+                    <!-- Loaded dynamically via app.js -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="jobs-header mb-5">
+        <div class="container">
+            <h1 class="fw-bold mb-2 fs-2">Explore Opportunities</h1>
+            <p class="text-secondary mb-0">Find the perfect opening that fits your skills and experience level</p>
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        <div class="row g-4">
+            <!-- Sidebar Filters -->
+            <div class="col-lg-3">
+                <div class="filter-section">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-sliders-h text-primary me-2"></i>Filters</h5>
+                    
+                    <form id="filter-form">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Keywords</label>
+                            <input type="text" class="form-control rounded-3" id="keyword-filter" placeholder="Title, skill, or role">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Location</label>
+                            <select class="form-select rounded-3" id="location-filter">
+                                <option value="">All Locations</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Job Category</label>
+                            <select class="form-select rounded-3" id="category-filter">
+                                <option value="">All Categories</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Job Type</label>
+                            <select class="form-select rounded-3" id="type-filter">
+                                <option value="">All Types</option>
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Remote">Remote</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary px-4 py-2.5 rounded-pill w-100 fw-semibold"><i class="fas fa-search me-1"></i> Apply Filters</button>
+                        <button type="button" class="btn btn-link text-secondary w-100 mt-2 small text-decoration-none" id="clear-filters">Clear All</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Jobs List Column -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0 text-secondary" id="job-count-text">Found 0 Jobs</h5>
+                </div>
+                
+                <!-- Jobs container -->
+                <div id="jobs-container">
+                    <!-- Loaded dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Details Modal -->
+    <div class="modal fade" id="jobDetailsModal" tabindex="-1" aria-labelledby="jobDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-0 px-4 px-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <img id="modal-company-logo" src="https://via.placeholder.com/60" alt="Company Logo" class="rounded-3 border" style="width: 60px; height: 60px; object-fit: cover;">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="modal-job-title">Java Developer</h3>
+                            <h6 class="text-primary mb-0" id="modal-company-name">TechCorp Inc.</h6>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4 py-3 bg-light rounded-4 px-3">
+                        <div class="col-6 col-sm-3">
+                            <small class="text-muted d-block">Location</small>
+                            <span class="fw-semibold" id="modal-location"><i class="fas fa-map-marker-alt text-primary me-1"></i>Bangalore</span>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <small class="text-muted d-block">Job Type</small>
+                            <span class="fw-semibold" id="modal-type">Full-time</span>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <small class="text-muted d-block">Experience</small>
+                            <span class="fw-semibold" id="modal-experience">1-3 Years</span>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <small class="text-muted d-block">Salary Range</small>
+                            <span class="fw-semibold" id="modal-salary">$90k - $120k</span>
+                        </div>
+                    </div>
+                    
+                    <h5 class="fw-bold mb-2">Job Description</h5>
+                    <p class="text-secondary mb-4" id="modal-description" style="white-space: pre-line;">Job description details will display here.</p>
+                    
+                    <h5 class="fw-bold mb-2">Key Requirements</h5>
+                    <p class="text-secondary mb-4" id="modal-requirements" style="white-space: pre-line;">Job requirements will display here.</p>
+
+                    <h5 class="fw-bold mb-2">Skills Required</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-4" id="modal-skills">
+                        <!-- Skills badges -->
+                    </div>
+
+                    <!-- Apply section -->
+                    <div class="border-top pt-4 mt-4" id="modal-apply-section">
+                        <!-- Checked dynamically by user auth role -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Apply Modal -->
+    <div class="modal fade" id="applyModal" tabindex="-1" aria-labelledby="applyModalLabel" aria-hidden="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="applyModalLabel">Submit Application</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="apply-form">
+                    <input type="hidden" id="apply-job-id">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Upload Cover Letter</label>
+                            <textarea class="form-control rounded-3" id="apply-cover-letter" rows="4" placeholder="Briefly introduce yourself and why you're a great fit..."></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Resume Upload (PDF)</label>
+                            <input type="file" class="form-control rounded-3" id="apply-resume" accept=".pdf">
+                            <small class="text-muted d-block mt-1">Leave empty to reuse the resume uploaded on your profile.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-5 py-2.5 rounded-pill w-100 fw-semibold">Submit Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-1 fw-bold"><i class="fas fa-briefcase me-2 text-primary"></i>JobHub - Job Portal System</p>
+            <p class="text-secondary small mb-0">&copy; 2026 JobHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom scripts -->
+    <script src="/js/app.js"></script>
+    <script>
+        let allJobs = [];
+        let loggedInUser = null;
+        let jobDetailsModalObj = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initNavbar();
+            loggedInUser = await getCurrentUser();
+            jobDetailsModalObj = new bootstrap.Modal(document.getElementById('jobDetailsModal'));
+
+            // Load filters dropdown lists
+            loadFilterLists();
+
+            // Check URL query parameters for direct search integration
+            const params = new URLSearchParams(window.location.search);
+            const kw = params.get('keyword') || '';
+            const loc = params.get('location') || '';
+            
+            document.getElementById('keyword-filter').value = kw;
+            
+            // Wait for dropdown lists to load before set value
+            setTimeout(() => {
+                if (loc) document.getElementById('location-filter').value = loc;
+                fetchJobs();
+            }, 300);
+
+            // Handle filter form submit
+            document.getElementById('filter-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                fetchJobs();
+            });
+
+            // Clear filters
+            document.getElementById('clear-filters').addEventListener('click', () => {
+                document.getElementById('filter-form').reset();
+                fetchJobs();
+            });
+
+            // Handle application submission
+            document.getElementById('apply-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const jobId = document.getElementById('apply-job-id').value;
+                const coverLetter = document.getElementById('apply-cover-letter').value;
+                const fileInput = document.getElementById('apply-resume');
+
+                const formData = new FormData();
+                formData.append('jobId', jobId);
+                formData.append('coverLetter', coverLetter);
+                if (fileInput.files.length > 0) {
+                    formData.append('resume', fileInput.files[0]);
+                }
+
+                try {
+                    const res = await fetch('/api/applications/apply', {
+                        method: 'POST',
+                        body: formData // multipart/form-data
+                    });
+                    if (res.ok) {
+                        showToast("Application submitted successfully!", "success");
+                        // Close modals
+                        bootstrap.Modal.getInstance(document.getElementById('applyModal')).hide();
+                        jobDetailsModalObj.hide();
+                    } else {
+                        const data = await res.json();
+                        showToast(data.message || "Failed to apply", "error");
+                    }
+                } catch (err) {
+                    showToast("Error uploading application file", "error");
+                }
+            });
+        });
+
+        async function loadFilterLists() {
+            try {
+                // Locations
+                const resLoc = await fetch('/api/admin/locations');
+                if (resLoc.ok) {
+                    const locs = await resLoc.json();
+                    const filter = document.getElementById('location-filter');
+                    locs.forEach(l => {
+                        const opt = document.createElement('option');
+                        opt.value = l.name;
+                        opt.textContent = l.name;
+                        filter.appendChild(opt);
+                    });
+                }
+                // Categories
+                const resCat = await fetch('/api/admin/categories');
+                if (resCat.ok) {
+                    const cats = await resCat.json();
+                    const filter = document.getElementById('category-filter');
+                    cats.forEach(c => {
+                        const opt = document.createElement('option');
+                        opt.value = c.name;
+                        opt.textContent = c.name;
+                        filter.appendChild(opt);
+                    });
+                }
+            } catch (e) {
+                console.error("Filter elements error", e);
+            }
+        }
+
+        async function fetchJobs() {
+            const kw = document.getElementById('keyword-filter').value;
+            const loc = document.getElementById('location-filter').value;
+            const cat = document.getElementById('category-filter').value;
+            const typ = document.getElementById('type-filter').value;
+
+            let query = `?keyword=${encodeURIComponent(kw)}&location=${encodeURIComponent(loc)}&category=${encodeURIComponent(cat)}&type=${encodeURIComponent(typ)}`;
+
+            try {
+                const response = await fetch(`/api/jobs${query}`);
+                if (response.ok) {
+                    allJobs = await response.json();
+                    renderJobs();
+                }
+            } catch (e) {
+                showToast("Failed to fetch jobs from server", "error");
+            }
+        }
+
+        function renderJobs() {
+            const container = document.getElementById('jobs-container');
+            const countText = document.getElementById('job-count-text');
+            
+            container.innerHTML = '';
+            countText.textContent = `Found ${allJobs.length} Jobs`;
+
+            if (allJobs.length === 0) {
+                container.innerHTML = `
+                    <div class="card border-0 shadow-sm p-5 text-center rounded-4">
+                        <i class="fas fa-briefcase text-muted mb-3 fs-1"></i>
+                        <h4 class="fw-bold">No Jobs Found</h4>
+                        <p class="text-secondary mb-0">Try expanding your filter options or keyword parameters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            allJobs.forEach(job => {
+                const skillsList = job.skills ? job.skills.split(',').map(s => `<span class="badge bg-light text-secondary border me-1 my-1">${s.trim()}</span>`).join('') : '';
+                const logo = job.companyLogo || 'https://images.unsplash.com/photo-1549923746-c502d488b3ea?q=80&w=100';
+                
+                const card = document.createElement('div');
+                card.className = 'job-card';
+                card.innerHTML = `
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8 d-flex align-items-start gap-3">
+                            <img src="${logo}" alt="${job.companyName}" class="job-logo border">
+                            <div>
+                                <h5 class="fw-bold mb-1"><a href="#" onclick="viewJobDetails(${job.id}); return false;" class="text-dark text-decoration-none">${job.title}</a></h5>
+                                <h6 class="text-primary mb-2">${job.companyName}</h6>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="badge-type badge-seeker-type"><i class="fas fa-map-marker-alt me-1"></i>${job.location}</span>
+                                    <span class="badge-type"><i class="fas fa-clock me-1"></i>${job.type}</span>
+                                    <span class="badge-type text-dark bg-light"><i class="fas fa-history me-1"></i>${formatDate(job.postedDate)}</span>
+                                </div>
+                                <div class="d-flex flex-wrap mt-1">
+                                    ${skillsList}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <span class="fw-bold d-block mb-2 text-dark fs-5">${job.salaryRange || 'Not disclosed'}</span>
+                            <button class="btn btn-outline-primary rounded-pill px-4 me-1 btn-hover-grow text-primary" onclick="viewJobDetails(${job.id})">Details</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function viewJobDetails(jobId) {
+            try {
+                const response = await fetch(`/api/jobs/${jobId}`);
+                if (response.ok) {
+                    const job = await response.json();
+                    
+                    document.getElementById('modal-job-title').textContent = job.title;
+                    document.getElementById('modal-company-name').textContent = job.companyName;
+                    document.getElementById('modal-company-logo').src = job.companyLogo || 'https://images.unsplash.com/photo-1549923746-c502d488b3ea?q=80&w=100';
+                    document.getElementById('modal-location').innerHTML = `<i class="fas fa-map-marker-alt text-primary me-1"></i>${job.location}`;
+                    document.getElementById('modal-type').textContent = job.type;
+                    document.getElementById('modal-experience').textContent = job.experience || 'Not specified';
+                    document.getElementById('modal-salary').textContent = job.salaryRange || 'Not disclosed';
+                    document.getElementById('modal-description').textContent = job.description;
+                    document.getElementById('modal-requirements').textContent = job.requirements || 'None listed';
+
+                    // Skills
+                    const skillsBox = document.getElementById('modal-skills');
+                    skillsBox.innerHTML = '';
+                    if (job.skills) {
+                        job.skills.split(',').forEach(s => {
+                            const badge = document.createElement('span');
+                            badge.className = 'badge bg-primary-subtle text-primary border-primary-subtle border px-3 py-2 rounded-pill fw-medium';
+                            badge.textContent = s.trim();
+                            skillsBox.appendChild(badge);
+                        });
+                    }
+
+                    // Apply Section
+                    const applyBox = document.getElementById('modal-apply-section');
+                    applyBox.innerHTML = '';
+
+                    if (!loggedInUser) {
+                        applyBox.innerHTML = `
+                            <div class="alert alert-warning rounded-3 border-0 d-flex justify-content-between align-items-center">
+                                <span class="small fw-medium"><i class="fas fa-info-circle me-1"></i> Please log in to submit your resume application.</span>
+                                <a href="/login.html" class="btn btn-warning btn-sm px-3 rounded-pill fw-semibold">Login Now</a>
+                            </div>
+                        `;
+                    } else if (loggedInUser.role === 'JOB_SEEKER') {
+                        // Check if already saved
+                        const isSavedRes = await fetch(`/api/jobs/${jobId}/is-saved`);
+                        let isSaved = false;
+                        if (isSavedRes.ok) {
+                            const savedData = await isSavedRes.json();
+                            isSaved = savedData.isSaved;
+                        }
+
+                        applyBox.innerHTML = `
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary-seeker px-5 py-2.5 rounded-pill fw-semibold flex-grow-1" onclick="openApplyModal(${job.id})">Apply for Job</button>
+                                <button class="btn ${isSaved ? 'btn-danger' : 'btn-outline-primary'} px-4 py-2.5 rounded-circle" onclick="toggleSaveJob(${job.id}, ${isSaved})">
+                                    <i class="${isSaved ? 'fas' : 'far'} fa-heart"></i>
+                                </button>
+                            </div>
+                        `;
+                    } else {
+                        applyBox.innerHTML = `
+                            <div class="alert alert-secondary rounded-3 border-0">
+                                <span class="small fw-medium"><i class="fas fa-user-lock me-1"></i> You are logged in as a <strong>${loggedInUser.role}</strong>. Only Job Seekers can apply.</span>
+                            </div>
+                        `;
+                    }
+
+                    jobDetailsModalObj.show();
+                }
+            } catch (e) {
+                showToast("Failed to fetch details", "error");
+            }
+        }
+
+        function openApplyModal(jobId) {
+            document.getElementById('apply-job-id').value = jobId;
+            document.getElementById('apply-cover-letter').value = '';
+            document.getElementById('apply-resume').value = '';
+            
+            const applyModal = new bootstrap.Modal(document.getElementById('applyModal'));
+            applyModal.show();
+        }
+
+        async function toggleSaveJob(jobId, isSaved) {
+            const method = isSaved ? 'DELETE' : 'POST';
+            const endpoint = isSaved ? `/api/jobs/${jobId}/unsave` : `/api/jobs/${jobId}/save`;
+            
+            try {
+                const res = await fetch(endpoint, { method });
+                if (res.ok) {
+                    showToast(isSaved ? "Job removed from saved list" : "Job saved successfully!", "success");
+                    // Reload details view to update buttons
+                    viewJobDetails(jobId);
+                } else {
+                    showToast("Failed to save/unsave job", "error");
+                }
+            } catch (e) {
+                showToast("Network error", "error");
+            }
+        }
+    </script>
+</body>
+</html>

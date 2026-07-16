@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Admin Dashboard</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom styling -->
+    <link href="/css/main.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <!-- Sidebar -->
+    <div class="sidebar admin-side" id="sidebar">
+        <div class="brand">
+            <img src="/logo.png" alt="JobHub" style="height:48px; width:auto; margin-bottom:4px;">
+            <span class="fs-6 d-block text-muted fw-normal mt-1">Admin Portal</span>
+        </div>
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="#" class="nav-link-side active" onclick="switchSection('dashboard-sec', this)"><i class="fas fa-chart-line"></i>Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('users-sec', this)"><i class="fas fa-users"></i>Manage Users</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('companies-sec', this)"><i class="fas fa-building"></i>Approve Companies</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('lookups-sec', this)"><i class="fas fa-list-ul"></i>Manage Lookups</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('feedback-sec', this)"><i class="fas fa-comments"></i>Feedbacks Log</a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side" onclick="switchSection('notify-sec', this)"><i class="fas fa-bullhorn"></i>Send Notifications</a>
+            </li>
+            <li class="nav-item mt-4">
+                <hr class="border-secondary mx-3">
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link-side text-danger" onclick="logout(); return false;"><i class="fas fa-sign-out-alt"></i>Logout</a>
+            </li>
+        </ul>
+        
+        <!-- Admin Profile -->
+        <div class="mx-3 mt-4 p-3 bg-dark-subtle text-white rounded-4 border border-secondary d-flex align-items-center gap-2" style="background-color: rgba(255,255,255,0.05) !important;">
+            <img id="side-admin-avatar" src="/uploads/photos/image4.jpg" alt="Admin" class="rounded-circle border" style="width: 38px; height: 38px; object-fit: cover;">
+            <div class="overflow-hidden">
+                <h6 class="fw-bold mb-0 text-white text-truncate" id="side-admin-name">Super Admin</h6>
+                <span class="text-success small"><i class="fas fa-circle me-1" style="font-size: 0.6rem;"></i>Online</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wrapper -->
+    <div class="dashboard-wrapper">
+        <!-- Top bar -->
+        <header class="dashboard-header">
+            <h5 class="fw-bold text-dark mb-0"><i class="fas fa-bars me-2 d-lg-none" style="cursor: pointer;"></i>Admin Dashboard</h5>
+            <div class="d-flex align-items-center gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <img id="header-avatar" src="/uploads/photos/image4.jpg" alt="Admin Avatar" class="rounded-circle border" style="width: 38px; height: 38px; object-fit: cover;">
+                    <span class="fw-semibold text-secondary d-none d-md-inline" id="header-name">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- SECTION 1: DASHBOARD MAIN -->
+        <section id="dashboard-sec" class="dashboard-section-tab">
+            <div class="mb-4">
+                <h3 class="fw-bold mb-1 text-dark">Portal Overview</h3>
+                <p class="text-secondary mb-0">System metrics and visitor summaries.</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-users">0</h3>
+                            <span class="text-muted small">Total Users</span>
+                        </div>
+                        <div class="stat-icon bg-primary-subtle text-primary"><i class="fas fa-users"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-recruiters">0</h3>
+                            <span class="text-muted small">Total Recruiters</span>
+                        </div>
+                        <div class="stat-icon bg-success-subtle text-success"><i class="fas fa-building"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-jobs">0</h3>
+                            <span class="text-muted small">Total Jobs</span>
+                        </div>
+                        <div class="stat-icon bg-warning-subtle text-warning"><i class="fas fa-briefcase"></i></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="stat-card">
+                        <div>
+                            <h3 class="fw-bold mb-1" id="stat-apps">0</h3>
+                            <span class="text-muted small">Total Applications</span>
+                        </div>
+                        <div class="stat-icon bg-info-subtle text-info"><i class="fas fa-paper-plane"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h6 class="fw-bold mb-3">Users Overview (Seekers vs Recruiters)</h6>
+                        <div style="height: 220px;">
+                            <canvas id="usersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h6 class="fw-bold mb-3">Jobs Overview (Active vs Inactive)</h6>
+                        <div style="height: 220px;">
+                            <canvas id="jobsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h6 class="fw-bold mb-3">Applications Overview (Bar)</h6>
+                        <div style="height: 220px;">
+                            <canvas id="appsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables Row -->
+            <div class="row g-4">
+                <!-- Recent Registered Users -->
+                <div class="col-xl-7">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">Recent Registered Users</h5>
+                            <a href="#" class="text-theme text-decoration-none small fw-semibold" onclick="switchSection('users-sec', document.querySelector('.nav-link-side[onclick*=\'users-sec\']'))">Manage Users</a>
+                        </div>
+                        <div class="table-responsive border-0 shadow-none">
+                            <table class="table custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>User Details</th>
+                                        <th>Role</th>
+                                        <th>Date Joined</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-users-tbody">
+                                    <!-- Loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities -->
+                <div class="col-xl-5">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Recent Activities</h5>
+                        <div id="admin-timeline" style="max-height: 280px; overflow-y: auto; padding-left: 5px;">
+                            <!-- Activity list -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: USERS SECTION -->
+        <section id="users-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-users text-primary me-2"></i>Account Management</h4>
+                <div class="table-responsive border-0 shadow-none">
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Contact</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Deactivate / Activate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: COMPANIES APPROVAL SECTION -->
+        <section id="companies-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-building text-success me-2"></i>Employer Verification Queue</h4>
+                <div class="table-responsive border-0 shadow-none">
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>Logo</th>
+                                <th>Company Name</th>
+                                <th>Corporate Email</th>
+                                <th>Location & Website</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="companies-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: MANAGE LOOKUPS SECTION -->
+        <section id="lookups-sec" class="dashboard-section-tab d-none">
+            <div class="row g-4">
+                <!-- Categories Form -->
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Job Categories</h5>
+                        <form id="add-category-form" class="mb-3">
+                            <div class="input-group">
+                                <input type="text" class="form-control rounded-start-3" id="new-category" required placeholder="Category name">
+                                <button type="submit" class="btn btn-primary-admin"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </form>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <ul class="list-group list-group-flush" id="categories-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Locations Form -->
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Job Locations</h5>
+                        <form id="add-location-form" class="mb-3">
+                            <div class="input-group">
+                                <input type="text" class="form-control rounded-start-3" id="new-location" required placeholder="Location name">
+                                <button type="submit" class="btn btn-primary-admin"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </form>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <ul class="list-group list-group-flush" id="locations-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills Form -->
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                        <h5 class="fw-bold text-dark mb-3">Job Skills</h5>
+                        <form id="add-skill-form" class="mb-3">
+                            <div class="input-group">
+                                <input type="text" class="form-control rounded-start-3" id="new-skill" required placeholder="Skill name">
+                                <button type="submit" class="btn btn-primary-admin"><i class="fas fa-plus"></i></button>
+                            </div>
+                        </form>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <ul class="list-group list-group-flush" id="skills-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: FEEDBACKS SECTION -->
+        <section id="feedback-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-comments text-warning me-2"></i>Visitor Feedbacks</h4>
+                <div class="table-responsive border-0 shadow-none">
+                    <table class="table custom-table">
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Email</th>
+                                <th>Subject</th>
+                                <th>Message</th>
+                                <th>Submitted Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feedbacks-table-body">
+                            <!-- Loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: SEND NOTIFICATIONS SECTION -->
+        <section id="notify-sec" class="dashboard-section-tab d-none">
+            <div class="card border-0 shadow-sm p-4 rounded-4 bg-white max-width-600 mx-auto">
+                <h4 class="fw-bold text-dark mb-4"><i class="fas fa-bullhorn text-danger me-2"></i>Send System Notification</h4>
+                <form id="send-notification-form">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Target User</label>
+                        <select class="form-select rounded-3" id="notify-user-select" required>
+                            <!-- Populated with system users -->
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Message</label>
+                        <textarea class="form-control rounded-3" id="notify-message" rows="4" placeholder="Enter alert message details here..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary-admin px-5 py-2.5 rounded-pill fw-semibold btn-hover-grow">Dispatch Notification</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- ChartJS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom scripts -->
+    <script src="/js/app.js"></script>
+    <script>
+        let adminUser = null;
+        let usersChartObj = null;
+        let jobsChartObj = null;
+        let appsChartObj = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check auth, redirect if unauthorized
+            adminUser = await checkAuthAndRedirect(['ADMIN']);
+            if (!adminUser) return;
+
+            // Load header admin details
+            document.getElementById('header-name').textContent = adminUser.fullName;
+            document.getElementById('side-admin-name').textContent = adminUser.fullName;
+            if (adminUser.profilePicture) {
+                document.getElementById('header-avatar').src = adminUser.profilePicture;
+                document.getElementById('side-admin-avatar').src = adminUser.profilePicture;
+            }
+
+            // Load Overview Metrics
+            loadDashboardOverview();
+
+            // Toggle sidebar for small screens
+            document.querySelector('.fa-bars').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('show');
+            });
+
+            // Handle add category form submit
+            document.getElementById('add-category-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-category').value;
+                try {
+                    const res = await fetch('/api/admin/categories', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ name })
+                    });
+                    if (res.ok) {
+                        showToast("Category added successfully!", "success");
+                        document.getElementById('add-category-form').reset();
+                        loadCategoriesList();
+                    } else {
+                        showToast("Failed to add category", "error");
+                    }
+                } catch (err) {
+                    showToast("Error communicating with server", "error");
+                }
+            });
+
+            // Handle add location form submit
+            document.getElementById('add-location-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-location').value;
+                try {
+                    const res = await fetch('/api/admin/locations', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ name })
+                    });
+                    if (res.ok) {
+                        showToast("Location added successfully!", "success");
+                        document.getElementById('add-location-form').reset();
+                        loadLocationsList();
+                    } else {
+                        showToast("Failed to add location", "error");
+                    }
+                } catch (err) {
+                    showToast("Error communicating with server", "error");
+                }
+            });
+
+            // Handle add skill form submit
+            document.getElementById('add-skill-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-skill').value;
+                try {
+                    const res = await fetch('/api/admin/skills', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ name })
+                    });
+                    if (res.ok) {
+                        showToast("Skill added successfully!", "success");
+                        document.getElementById('add-skill-form').reset();
+                        loadSkillsList();
+                    } else {
+                        showToast("Failed to add skill", "error");
+                    }
+                } catch (err) {
+                    showToast("Error communicating with server", "error");
+                }
+            });
+
+            // Handle Notification dispatch submit
+            document.getElementById('send-notification-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const userId = document.getElementById('notify-user-select').value;
+                const message = document.getElementById('notify-message').value;
+
+                try {
+                    const res = await fetch('/api/admin/notifications', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ userId, message })
+                    });
+                    if (res.ok) {
+                        showToast("Notification dispatched successfully!", "success");
+                        document.getElementById('send-notification-form').reset();
+                    } else {
+                        showToast("Failed to dispatch notification", "error");
+                    }
+                } catch (err) {
+                    showToast("Server communication error", "error");
+                }
+            });
+        });
+
+        // Switch tab section tabs
+        function switchSection(secId, element) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section-tab').forEach(sec => {
+                sec.classList.add('d-none');
+            });
+            // Show target section
+            document.getElementById(secId).classList.remove('d-none');
+
+            // Set active class on sidebar links
+            document.querySelectorAll('.nav-link-side').forEach(lnk => {
+                lnk.classList.remove('active');
+            });
+            if (element) {
+                element.classList.add('active');
+            }
+
+            // Close sidebar show class on small devices
+            document.getElementById('sidebar').classList.remove('show');
+            
+            // Reload section data if needed
+            if (secId === 'dashboard-sec') {
+                loadDashboardOverview();
+            } else if (secId === 'users-sec') {
+                loadUsersList();
+            } else if (secId === 'companies-sec') {
+                loadCompaniesList();
+            } else if (secId === 'lookups-sec') {
+                loadCategoriesList();
+                loadLocationsList();
+                loadSkillsList();
+            } else if (secId === 'feedback-sec') {
+                loadFeedbacksList();
+            } else if (secId === 'notify-sec') {
+                loadNotificationUsersDropdown();
+            }
+        }
+
+        async function loadDashboardOverview() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                if (response.ok) {
+                    const stats = await response.json();
+                    
+                    document.getElementById('stat-users').textContent = stats.totalUsers;
+                    document.getElementById('stat-recruiters').textContent = stats.totalRecruiters;
+                    document.getElementById('stat-jobs').textContent = stats.totalJobs;
+                    document.getElementById('stat-apps').textContent = stats.totalApplications;
+
+                    // Load charts
+                    renderCharts(stats);
+
+                    // Load tables
+                    loadRecentUsers();
+                    loadRecentActivities();
+                }
+            } catch (e) {
+                console.error("Dashboard data load failed", e);
+            }
+        }
+
+        function renderCharts(stats) {
+            if (usersChartObj) usersChartObj.destroy();
+            if (jobsChartObj) jobsChartObj.destroy();
+            if (appsChartObj) appsChartObj.destroy();
+
+            // Users Chart
+            const ctxUsers = document.getElementById('usersChart').getContext('2d');
+            usersChartObj = new Chart(ctxUsers, {
+                type: 'line',
+                data: {
+                    labels: ['May 1', 'May 8', 'May 15', 'May 22', 'May 29'],
+                    datasets: [
+                        { label: 'Seekers', data: [30, 48, 62, 58, 90], borderColor: '#10b981', fill: false },
+                        { label: 'Recruiters', data: [10, 18, 22, 25, 38], borderColor: '#7c3aed', fill: false }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Jobs Chart
+            const ctxJobs = document.getElementById('jobsChart').getContext('2d');
+            jobsChartObj = new Chart(ctxJobs, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active Jobs', 'Closed Jobs'],
+                    datasets: [{
+                        data: [stats.activeJobs, stats.totalJobs - stats.activeJobs],
+                        backgroundColor: ['#10b981', '#cbd5e1']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Applications Chart
+            const ctxApps = document.getElementById('appsChart').getContext('2d');
+            appsChartObj = new Chart(ctxApps, {
+                type: 'bar',
+                data: {
+                    labels: ['Applied', 'Review', 'Shortlist', 'Interview', 'Rejected', 'Accepted'],
+                    datasets: [{
+                        label: 'Applications count',
+                        data: [
+                            stats.appliedCount,
+                            stats.underReviewCount,
+                            stats.shortlistedCount,
+                            stats.interviewScheduledCount,
+                            stats.rejectedCount,
+                            stats.acceptedCount
+                        ],
+                        backgroundColor: ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        async function loadRecentUsers() {
+            try {
+                const res = await fetch('/api/admin/users');
+                if (res.ok) {
+                    const users = await res.json();
+                    const tbody = document.getElementById('dashboard-users-tbody');
+                    tbody.innerHTML = '';
+                    
+                    const recent = users.slice(-3).reverse();
+                    recent.forEach(user => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>
+                                <span class="fw-semibold text-dark d-block">${user.fullName}</span>
+                                <small class="text-secondary">${user.email}</small>
+                            </td>
+                            <td><span class="badge ${user.role === 'JOB_SEEKER' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'} rounded">${user.role}</span></td>
+                            <td>${formatDate(user.createdAt)}</td>
+                            <td>
+                                <span class="badge ${user.active ? 'bg-success' : 'bg-danger'} rounded-pill">${user.active ? 'Active' : 'Deactivated'}</span>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function loadRecentActivities() {
+            const container = document.getElementById('admin-timeline');
+            container.innerHTML = `
+                <div class="d-flex align-items-start gap-2 mb-3">
+                    <i class="fas fa-user-plus text-primary bg-primary-subtle p-2 rounded-circle"></i>
+                    <div>
+                        <span class="small fw-semibold d-block">New recruiter "Robert Smith" registered</span>
+                        <small class="text-muted">10 mins ago</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-2 mb-3">
+                    <i class="fas fa-briefcase text-success bg-success-subtle p-2 rounded-circle"></i>
+                    <div>
+                        <span class="small fw-semibold d-block">New job "Java Developer" posted by TechCorp Inc.</span>
+                        <small class="text-muted">1 hour ago</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-2 mb-3">
+                    <i class="fas fa-paper-plane text-warning bg-warning-subtle p-2 rounded-circle"></i>
+                    <div>
+                        <span class="small fw-semibold d-block">New application received for "UI/UX Designer"</span>
+                        <small class="text-muted">2 hours ago</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start gap-2">
+                    <i class="fas fa-check-circle text-info bg-info-subtle p-2 rounded-circle"></i>
+                    <div>
+                        <span class="small fw-semibold d-block">Company profile "startupcorp" registered for verification</span>
+                        <small class="text-muted text-secondary">3 hours ago</small>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadUsersList() {
+            try {
+                const res = await fetch('/api/admin/users');
+                if (res.ok) {
+                    const users = await res.json();
+                    const tbody = document.getElementById('users-table-body');
+                    tbody.innerHTML = '';
+
+                    // Filter out admins so they don't lock themselves out
+                    const filtered = users.filter(u => u.role !== 'ADMIN');
+
+                    if (filtered.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-3 text-muted small">No seeker or recruiter accounts registered.</td></tr>`;
+                        return;
+                    }
+
+                    filtered.forEach(user => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><span class="fw-bold text-dark">${user.fullName}</span></td>
+                            <td>${user.email}</td>
+                            <td>${user.contactNumber || 'N/A'}</td>
+                            <td><span class="badge ${user.role === 'JOB_SEEKER' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary'} rounded">${user.role}</span></td>
+                            <td>
+                                <span class="badge ${user.active ? 'bg-success' : 'bg-danger'} rounded-pill" id="user-status-${user.id}">${user.active ? 'Active' : 'Deactivated'}</span>
+                            </td>
+                            <td>
+                                <label class="switch-toggle">
+                                    <input type="checkbox" id="user-switch-${user.id}" ${user.active ? 'checked' : ''} onchange="toggleUserActive(${user.id}, this)">
+                                    <span class="slider"></span>
+                                </label>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (e) {
+                showToast("Failed to load users list", "error");
+            }
+        }
+
+        async function toggleUserActive(userId, checkbox) {
+            const active = checkbox.checked;
+            try {
+                const res = await fetch(`/api/admin/users/${userId}/status`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ active })
+                });
+
+                if (res.ok) {
+                    showToast(active ? "User account activated!" : "User account deactivated!", "success");
+                    const badge = document.getElementById(`user-status-${userId}`);
+                    badge.textContent = active ? 'Active' : 'Deactivated';
+                    badge.className = `badge ${active ? 'bg-success' : 'bg-danger'} rounded-pill`;
+                } else {
+                    checkbox.checked = !active; // revert
+                    showToast("Failed to change user status", "error");
+                }
+            } catch (e) {
+                checkbox.checked = !active;
+                showToast("Server communication error", "error");
+            }
+        }
+
+        async function loadCompaniesList() {
+            try {
+                const res = await fetch('/api/companies');
+                if (res.ok) {
+                    const companies = await res.json();
+                    const tbody = document.getElementById('companies-table-body');
+                    tbody.innerHTML = '';
+
+                    if (companies.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-3 text-muted small">No corporate registration profiles available.</td></tr>`;
+                        return;
+                    }
+
+                    companies.forEach(c => {
+                        let statusColor = 'bg-primary';
+                        if (c.status === 'APPROVED') statusColor = 'bg-success';
+                        else if (c.status === 'REJECTED') statusColor = 'bg-danger';
+                        else if (c.status === 'PENDING') statusColor = 'bg-warning text-dark';
+
+                        const logo = c.logo || 'https://via.placeholder.com/38';
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><img src="${logo}" alt="${c.name}" class="rounded border" style="width: 38px; height: 38px; object-fit: cover;"></td>
+                            <td><span class="fw-bold text-dark">${c.name}</span></td>
+                            <td>${c.email || 'N/A'}</td>
+                            <td>
+                                <span class="small d-block text-secondary">${c.location || 'Remote'}</span>
+                                <a href="https://${c.website}" target="_blank" class="small text-decoration-none">${c.website}</a>
+                            </td>
+                            <td><span class="badge ${statusColor} rounded-pill">${c.status}</span></td>
+                            <td>
+                                ${c.status === 'PENDING' ? `
+                                    <button class="btn btn-success btn-sm rounded-pill px-3 py-1 me-1" onclick="verifyCompany(${c.id}, 'approve')">Approve</button>
+                                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1" onclick="verifyCompany(${c.id}, 'reject')">Reject</button>
+                                ` : `
+                                    <span class="text-muted small"><i class="fas fa-check-double text-success me-1"></i>Verified</span>
+                                `}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (e) {
+                showToast("Failed to fetch companies queue", "error");
+            }
+        }
+
+        async function verifyCompany(companyId, action) {
+            try {
+                const res = await fetch(`/api/companies/${companyId}/${action}`, {
+                    method: 'PUT'
+                });
+                if (res.ok) {
+                    showToast(`Company profile verified: ${action.toUpperCase()}D!`, "success");
+                    loadCompaniesList();
+                    loadDashboardOverview(); // update stats
+                } else {
+                    showToast("Failed to verify company profile", "error");
+                }
+            } catch (e) {
+                showToast("Network error verifying profile", "error");
+            }
+        }
+
+        async function loadCategoriesList() {
+            try {
+                const res = await fetch('/api/admin/categories');
+                if (res.ok) {
+                    const list = document.getElementById('categories-list');
+                    list.innerHTML = '';
+                    const categories = await res.json();
+                    
+                    if (categories.length === 0) {
+                        list.innerHTML = `<li class="list-group-item text-center text-muted small py-2">No categories.</li>`;
+                        return;
+                    }
+
+                    categories.forEach(c => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item py-2 px-0 d-flex justify-content-between align-items-center border-bottom border-light';
+                        li.innerHTML = `
+                            <span class="small fw-semibold">${c.name}</span>
+                            <button class="btn btn-sm btn-outline-danger border-0 p-1" onclick="deleteLookupItem('categories', ${c.id})"><i class="fas fa-trash-alt"></i></button>
+                        `;
+                        list.appendChild(li);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function loadLocationsList() {
+            try {
+                const res = await fetch('/api/admin/locations');
+                if (res.ok) {
+                    const list = document.getElementById('locations-list');
+                    list.innerHTML = '';
+                    const locations = await res.json();
+                    
+                    if (locations.length === 0) {
+                        list.innerHTML = `<li class="list-group-item text-center text-muted small py-2">No locations.</li>`;
+                        return;
+                    }
+
+                    locations.forEach(l => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item py-2 px-0 d-flex justify-content-between align-items-center border-bottom border-light';
+                        li.innerHTML = `
+                            <span class="small fw-semibold">${l.name}</span>
+                            <button class="btn btn-sm btn-outline-danger border-0 p-1" onclick="deleteLookupItem('locations', ${l.id})"><i class="fas fa-trash-alt"></i></button>
+                        `;
+                        list.appendChild(li);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function loadSkillsList() {
+            try {
+                const res = await fetch('/api/admin/skills');
+                if (res.ok) {
+                    const list = document.getElementById('skills-list');
+                    list.innerHTML = '';
+                    const skills = await res.json();
+                    
+                    if (skills.length === 0) {
+                        list.innerHTML = `<li class="list-group-item text-center text-muted small py-2">No skills.</li>`;
+                        return;
+                    }
+
+                    skills.forEach(s => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item py-2 px-0 d-flex justify-content-between align-items-center border-bottom border-light';
+                        li.innerHTML = `
+                            <span class="small fw-semibold">${s.name}</span>
+                            <button class="btn btn-sm btn-outline-danger border-0 p-1" onclick="deleteLookupItem('skills', ${s.id})"><i class="fas fa-trash-alt"></i></button>
+                        `;
+                        list.appendChild(li);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function deleteLookupItem(type, id) {
+            if (!confirm("Are you sure you want to delete this lookup element?")) return;
+            try {
+                const res = await fetch(`/api/admin/${type}/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast("Lookup item deleted!", "success");
+                    if (type === 'categories') loadCategoriesList();
+                    else if (type === 'locations') loadLocationsList();
+                    else if (type === 'skills') loadSkillsList();
+                } else {
+                    showToast("Failed to delete lookup", "error");
+                }
+            } catch (e) {
+                showToast("Network error", "error");
+            }
+        }
+
+        async function loadFeedbacksList() {
+            try {
+                const res = await fetch('/api/admin/feedbacks');
+                if (res.ok) {
+                    const feedbacks = await res.json();
+                    const tbody = document.getElementById('feedbacks-table-body');
+                    tbody.innerHTML = '';
+
+                    if (feedbacks.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-3 text-muted small">No visitor feedbacks recorded.</td></tr>`;
+                        return;
+                    }
+
+                    feedbacks.forEach(f => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><span class="fw-semibold text-dark">${f.name}</span></td>
+                            <td>${f.email}</td>
+                            <td><span class="small fw-medium">${f.subject || 'No Subject'}</span></td>
+                            <td><p class="small text-secondary mb-0 line-clamp-2" title="${f.message}">${f.message}</p></td>
+                            <td>${formatDate(f.submittedAt)}</td>
+                            <td>
+                                <button class="btn btn-outline-danger btn-sm border-0" onclick="deleteFeedback(${f.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (e) {
+                showToast("Failed to load feedbacks log", "error");
+            }
+        }
+
+        async function deleteFeedback(id) {
+            if (!confirm("Are you sure you want to delete this feedback log?")) return;
+            try {
+                const res = await fetch(`/api/admin/feedbacks/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast("Feedback log deleted!", "success");
+                    loadFeedbacksList();
+                }
+            } catch (e) {
+                showToast("Network error", "error");
+            }
+        }
+
+        async function loadNotificationUsersDropdown() {
+            try {
+                const res = await fetch('/api/admin/users');
+                if (res.ok) {
+                    const users = await res.json();
+                    const dropdown = document.getElementById('notify-user-select');
+                    dropdown.innerHTML = '';
+                    
+                    // Filter out admin
+                    const filtered = users.filter(u => u.role !== 'ADMIN');
+                    filtered.forEach(u => {
+                        const opt = document.createElement('option');
+                        opt.value = u.id;
+                        opt.textContent = `${u.fullName} (${u.role} - ID: ${u.id})`;
+                        dropdown.appendChild(opt);
+                    });
+                }
+            } catch (e) {}
+        }
+    </script>
+</body>
+</html>
